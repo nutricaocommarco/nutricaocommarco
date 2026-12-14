@@ -161,7 +161,6 @@ export default function CursoAvaliacaoAntropometrica() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  const linkPagamento = `${LOTE.link}${LOTE.link.includes('?') ? '&' : '?'}utm_source=site&utm_medium=pagina_curso&utm_campaign=curso-antropometria&utm_content=${encodeURIComponent(LOTE.nome)}`;
 
   // Medição do clique em "Pagar o curso": GA4 (begin_checkout) e Meta Pixel (InitiateCheckout).
   // Os rastreadores são carregados no index.html; o clique também força o carregamento caso ainda não tenham subido.
@@ -308,21 +307,9 @@ export default function CursoAvaliacaoAntropometrica() {
             </div>
             <p className="-mt-3 mb-6 text-xs text-slate-500 font-medium leading-relaxed">O horário do dia 30 pode sofrer pequenas variações dependendo da regra do local escolhido para o curso.</p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-5 bg-white p-4 rounded-[2rem] shadow-xl border border-slate-100 w-full sm:w-fit">
-              <div className="bg-slate-900 text-white px-8 py-4 rounded-3xl text-center min-w-[190px]">
-                <span className="block text-[10px] font-black uppercase tracking-widest text-green-400 mb-1">{LOTE.ordinal} lote • {LOTE.vagas} vagas disponíveis</span>
-                <span className="block text-4xl font-black italic tracking-tighter"><span className="text-xl text-green-400 mr-1">R$</span>{LOTE.preco}<span className="text-xl text-green-400">,00</span></span>
-                {!ULTIMO_LOTE && <span className="block text-[11px] font-bold text-slate-300 mt-2 leading-snug">{PROXIMOS_LOTES.map((l) => `${l.nome}: R$ ${l.preco}`).join(' • ')}</span>}
-                <span className="block text-[10px] font-black uppercase tracking-widest text-green-400 mt-1">{ULTIMO_LOTE ? 'Último lote' : 'O preço sobe a cada lote'}</span>
-              </div>
-              <a
-                href="#inscricao"
-                onClick={irParaInscricao}
-                aria-label="Ir para a ficha de inscrição do curso de avaliação antropométrica"
-                className="inline-flex items-center justify-center gap-3 bg-green-700 text-white px-8 py-5 rounded-full font-black uppercase text-xs md:text-sm tracking-widest shadow-xl hover:bg-green-800 hover:scale-105 transition-all duration-300 w-full sm:w-auto italic"
-              >
-                <ClipboardList size={20} /> Garantir minha vaga
-              </a>
+            <div role="status" className="bg-red-50 border-2 border-red-200 rounded-[2rem] shadow-xl px-8 py-6 w-full sm:w-fit text-center">
+              <span className="block text-4xl md:text-5xl font-black uppercase italic tracking-tight text-red-700">Cancelado!</span>
+              <span className="block text-sm font-bold text-red-900 mt-1">Este curso foi cancelado e não há inscrições abertas.</span>
             </div>
           </div>
 
@@ -596,108 +583,13 @@ export default function CursoAvaliacaoAntropometrica() {
       {/* INSCRIÇÃO */}
       <section id="inscricao" className="px-4 md:px-6 pb-24 scroll-mt-24">
         <div className="container mx-auto max-w-3xl p-6 sm:p-8 md:p-12 bg-green-50 border border-green-200 rounded-[2.5rem] md:rounded-[3.5rem] shadow-xl">
-          <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 mb-8 text-center sm:text-left">
+          <div role="status" className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 mb-2 text-center sm:text-left">
             <img src={`${githubImgBase}logoN_pingus.webp`} alt="Píngus, mascote do Nutrição com Marco" width="128" height="128" loading="lazy" className="w-24 md:w-28 h-auto shrink-0" />
             <div>
-              <h2 className="text-2xl md:text-3xl font-black text-slate-800 uppercase italic mb-2">Garanta sua vaga no {LOTE.ordinal} lote</h2>
-              <p className="text-slate-700 font-medium m-0">
-                O {LOTE.ordinal} lote tem <strong>{LOTE.vagas} vagas disponíveis</strong>, por <strong>{formatarReais(LOTE.preco)}</strong>. {textoProximosLotes()}{!ULTIMO_LOTE && ' Quanto antes você se inscrever, menos paga.'} Cartão em até 12x, com juros.
-              </p>
+              <h2 className="text-3xl md:text-4xl font-black text-red-700 uppercase italic mb-2">Cancelado!</h2>
+              <p className="text-slate-700 font-medium m-0">Este curso foi cancelado. Não há inscrições abertas.</p>
             </div>
           </div>
-
-          {!fichaEnviada ? (
-            <form onSubmit={enviarFicha} noValidate className="bg-white rounded-3xl border border-green-100 shadow-sm p-5 sm:p-7 flex flex-col gap-5">
-              <div>
-                <h3 className="text-sm font-black text-slate-500 uppercase tracking-widest m-0">Ficha de inscrição</h3>
-                <p className="text-sm text-slate-600 font-medium mt-1 mb-0">Preencha para liberar o pagamento.</p>
-              </div>
-
-              <div>
-                <label htmlFor="inscricao-nome" className="block text-sm font-bold text-slate-700 mb-1.5">Nome completo</label>
-                <input id="inscricao-nome" type="text" autoComplete="name" value={form.nome} onChange={(e) => atualizar('nome', e.target.value)} className={classeCampo('nome')} aria-invalid={Boolean(erros.nome)} />
-                {erros.nome && <p role="alert" className="text-xs font-bold text-red-600 mt-1 mb-0">{erros.nome}</p>}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="inscricao-email" className="block text-sm font-bold text-slate-700 mb-1.5">E-mail</label>
-                  <input id="inscricao-email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={(e) => atualizar('email', e.target.value)} className={classeCampo('email')} aria-invalid={Boolean(erros.email)} />
-                  {erros.email && <p role="alert" className="text-xs font-bold text-red-600 mt-1 mb-0">{erros.email}</p>}
-                </div>
-                <div>
-                  <label htmlFor="inscricao-telefone" className="block text-sm font-bold text-slate-700 mb-1.5">Telefone / WhatsApp</label>
-                  <input id="inscricao-telefone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(21) 99999-9999" value={form.telefone} onChange={(e) => atualizar('telefone', formatarTelefone(e.target.value))} className={classeCampo('telefone')} aria-invalid={Boolean(erros.telefone)} />
-                  {erros.telefone && <p role="alert" className="text-xs font-bold text-red-600 mt-1 mb-0">{erros.telefone}</p>}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="inscricao-paquimetro" className="block text-sm font-bold text-slate-700 mb-1.5">Possui paquímetro? Qual?</label>
-                  <input id="inscricao-paquimetro" type="text" placeholder="Marca/modelo (vazio se não tiver)" value={form.paquimetro} onChange={(e) => atualizar('paquimetro', e.target.value)} className={classeCampo('paquimetro')} />
-                </div>
-                <div>
-                  <label htmlFor="inscricao-plicometro" className="block text-sm font-bold text-slate-700 mb-1.5">Possui plicômetro? Qual?</label>
-                  <input id="inscricao-plicometro" type="text" placeholder="Marca/modelo (vazio se não tiver)" value={form.plicometro} onChange={(e) => atualizar('plicometro', e.target.value)} className={classeCampo('plicometro')} />
-                </div>
-              </div>
-              <p className="text-xs text-slate-500 font-medium -mt-2 mb-0">Paquímetro e plicômetro não estão inclusos. Se ainda não tem, veja os modelos recomendados em &ldquo;Equipamentos recomendados&rdquo;, acima.</p>
-
-              {avisoLivroFisico}
-
-              <div>
-                <label htmlFor="inscricao-aceite" className="flex items-start gap-3 cursor-pointer">
-                  <input id="inscricao-aceite" type="checkbox" checked={form.aceite} onChange={(e) => atualizar('aceite', e.target.checked)} className="mt-0.5 h-5 w-5 accent-green-700 shrink-0" aria-invalid={Boolean(erros.aceite)} />
-                  <span className="text-xs text-slate-600 font-medium leading-relaxed">Autorizo o uso dos meus dados (nome, e-mail e telefone) para contato e organização deste curso.</span>
-                </label>
-                {erros.aceite && <p role="alert" className="text-xs font-bold text-red-600 mt-1 mb-0">{erros.aceite}</p>}
-              </div>
-
-              {erroEnvio && (
-                <div role="alert" className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
-                  <AlertTriangle size={20} className="text-red-600 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-900 font-medium leading-relaxed m-0">
-                    Não foi possível enviar sua ficha agora. Tente de novo ou{' '}
-                    <a href={linkFichaWhatsApp} onClick={liberarPagamento} target="_blank" rel="noopener noreferrer" className="font-bold underline">envie a ficha pelo WhatsApp</a>.
-                  </p>
-                </div>
-              )}
-
-              <button type="submit" disabled={enviando} className="inline-flex items-center justify-center gap-3 bg-green-700 text-white px-8 py-4 rounded-full font-black uppercase text-xs md:text-sm tracking-widest shadow-lg hover:bg-green-800 transition-all duration-300 w-full italic disabled:opacity-70 disabled:cursor-wait">
-                <ClipboardList size={18} /> {enviando ? 'Enviando...' : 'Enviar ficha e liberar pagamento'}
-              </button>
-              <p className="text-xs text-slate-500 font-medium text-center m-0">
-                Ao enviar, o pagamento é liberado aqui mesmo, na próxima etapa.
-              </p>
-            </form>
-          ) : (
-            <div ref={painelRef} className="bg-white rounded-3xl border border-green-100 shadow-sm p-5 sm:p-7 flex flex-col gap-5" role="status">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="text-green-700 shrink-0 mt-0.5" size={24} />
-                <div>
-                  <h3 className="text-lg font-black text-slate-800 m-0">Ficha enviada! Falta só o pagamento.</h3>
-                  <p className="text-sm text-slate-600 font-medium mt-1 mb-0">
-                    Pague o curso pelo link abaixo, em Pix, cartão (até 12x, com juros) ou boleto, conforme as opções do checkout.
-                  </p>
-                </div>
-              </div>
-
-              {avisoLivroFisico}
-
-              <a
-                href={linkPagamento}
-                onClick={registrarInicioPagamento}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 bg-green-700 text-white px-8 py-4 rounded-full font-black uppercase text-xs md:text-sm tracking-widest shadow-lg hover:bg-green-800 transition-all duration-300 w-full italic"
-              >
-                <CreditCard size={18} /> Pagar o curso ({formatarReais(PRECO_CURSO)})
-              </a>
-
-              <button type="button" onClick={corrigirDados} className="text-xs font-bold text-slate-500 underline self-center bg-transparent border-0 cursor-pointer">Corrigir meus dados</button>
-            </div>
-          )}
 
           <p className="text-center text-sm text-slate-600 font-medium mt-6 mb-0">
             Ficou com alguma dúvida?{' '}
